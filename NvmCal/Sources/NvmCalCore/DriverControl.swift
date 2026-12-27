@@ -25,9 +25,10 @@ public enum DriverError:Error,CustomStringConvertible {
  }
 }
 public enum ControlAvailability:Codable { case available(Int),unavailable,unreadable(Int32) }
+public struct SysctlFailure:Error { public let code:Int32; public init(_ code:Int32){self.code=code} }
 public protocol SysctlClient {
- func read(_ name:String)->Result<Int32,Int32>
- func write(_ name:String,value:Int32)->Result<Void,Int32>
+ func read(_ name:String)->Result<Int32,SysctlFailure>
+ func write(_ name:String,value:Int32)->Result<Void,SysctlFailure>
 }
 public struct DarwinSysctlClient:SysctlClient {
  public init(){}
@@ -46,13 +47,13 @@ public struct DriverControl {
  private let isRoot:Bool
  public init(client:any SysctlClient=DarwinSysctlClient(),isRoot:Bool=(geteuid()==0)){self.client=client;self.isRoot=isRoot}
  public func read(_ c:ColorControl)->ControlAvailability{
-  switch client.read(c.rawValue){case .success(let raw):return .available(c.userValue(Int(raw)));case .failure(let failure):let e=failure.code;return (e==ENOENT || e==ENOTDIR) ? .unavailable:.unreadable(e)}
+  switch client.read(c.rawValue){case .success(let raw):return .available(c.userValue(Int(raw)));case .failure(let f):let e=f.code;return (e==ENOENT || e==ENOTDIR) ? .unavailable:.unreadable(e)}
  }
  public func write(_ c:ColorControl,userValue:Int)throws{
   let raw=c.driverValue(userValue);try c.validate(raw)
   guard isRoot else{throw DriverError.permissionDenied(c.rawValue)}
-  switch client.read(c.rawValue){case .success:break;case .failure(let failure):let e=failure.code;if e==ENOENT || e==ENOTDIR{throw DriverError.unavailable(c.rawValue)};throw DriverError.unreadable(c.rawValue,e)}
-  switch client.write(c.rawValue,value:Int32(raw)){case .success:break;case .failure(let failure):let e=failure.code;if e==EPERM || e==EACCES{throw DriverError.permissionDenied(c.rawValue)};throw DriverError.writeFailed(c.rawValue,e)}
+  switch client.read(c.rawValue){case .success:break;case .failure(let f):let e=f.code;if e==ENOENT || e==ENOTDIR{throw DriverError.unavailable(c.rawValue)};throw DriverError.unreadable(c.rawValue,e)}
+  switch client.write(c.rawValue,value:Int32(raw)){case .success:break;case .failure(let f):let e=f.code;if e==EPERM || e==EACCES{throw DriverError.permissionDenied(c.rawValue)};throw DriverError.writeFailed(c.rawValue,e)}
   let actual:Int?;if case .available(let v)=read(c){actual=v}else{actual=nil}
   guard actual==userValue else{throw DriverError.verificationFailed(c.rawValue,userValue,actual)}
  }
