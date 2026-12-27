@@ -30,9 +30,22 @@ public struct ICCProfile {
   self.url=url; self.name=url.deletingPathExtension().lastPathComponent; self.hasLUT=lut; self.isMatrixShaper=matrix && curves && !lut; self.profileClass=klass; self.colorSpace=space
  }
  public func install(allowLUT:Bool=false) throws {
-  if hasLUT && !allowLUT { throw ICCError.lutRejected }; if !hasLUT && !isMatrixShaper { throw ICCError.incompatibleProfile }
+  if hasLUT && !allowLUT { throw ICCError.lutRejected }
+  if !hasLUT && !isMatrixShaper { throw ICCError.incompatibleProfile }
   var error:Unmanaged<CFError>?
-  guard ColorSyncProfileInstall(url as CFURL,nil,nil,&error) else { if let error { throw error.takeRetainedValue() }; throw NSError(domain:"NvmCal.ColorSync",code:1,userInfo:[NSLocalizedDescriptionKey:"ColorSync installation failed."]) }
+  guard let profile = ColorSyncProfileCreateWithURL(url as CFURL, &error) else {
+   if let error { throw error.takeRetainedValue() }
+   throw NSError(domain:"NvmCal.ColorSync",code:1,userInfo:[NSLocalizedDescriptionKey:"ColorSync could not load this profile."])
+  }
+  _ = profile.takeRetainedValue()
+  let destination = URL(fileURLWithPath:NSHomeDirectory()).appendingPathComponent("Library/ColorSync/Profiles",isDirectory:true)
+  let fm = FileManager.default
+  try fm.createDirectory(at:destination,withIntermediateDirectories:true)
+  let installed = destination.appendingPathComponent(url.lastPathComponent)
+  guard !fm.fileExists(atPath:installed.path) else {
+   throw NSError(domain:"NvmCal.ColorSync",code:2,userInfo:[NSLocalizedDescriptionKey:"A profile with this filename already exists at \(installed.path); back it up or rename it first."])
+  }
+  try fm.copyItem(at:url,to:installed)
  }
  public var activationInstruction:String { "Profile installed, not activated. Open System Settings → Displays → Color profile and select \(name)." }
 }
