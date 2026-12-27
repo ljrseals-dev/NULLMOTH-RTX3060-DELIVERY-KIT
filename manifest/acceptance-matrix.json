@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "target": "NVIDIA RTX 3060 / GA106 / macOS x86_64",
+  "platforms": ["macOS 15", "macOS 26"],
+  "cases": [
+    {"id":"DISP-001","area":"l10r","scenario":"WindowServer requests l10r / ARGB2101010 compositor surface","expected":"NVAccel accepts only a verified supported input format and performs a bounded, correct conversion/copy to the driver's supported scanout format; no false success and no invalid row access.","negative_control":"Unknown pixel format rejected without touching destination surface.","automation":"tools/test_iop_l10r.c if present; extend only after inspecting its API and source contract.","hardware_required":true,"risk":"high"},
+    {"id":"DISP-002","area":"timing","scenario":"Firmware 1920x1080 timing rejected","expected":"Retry only a validated NVKMS timing with identical visible raster; on failure preserve safe prior state and report failure.","hardware_matrix":["1920x1080@60","1920x1080@120 if EDID/link support it"],"risk":"high"},
+    {"id":"DISP-003","area":"high_refresh_first_arm","scenario":"Saved 144Hz mode applied on first display arm","expected":"CG mode maps to the matching validated NVKMS detailed timing on first arm; no WindowServer restart or second-set workaround.","hardware_matrix":["2560x1440@144","2560x1440@165 if supported"],"risk":"high"},
+    {"id":"DISP-004","area":"scaler_bandwidth","scenario":"GA106 1.5x downscale with 3840x2400 desktop source","expected":"Reject unsafe 165Hz sample/filter load while permitting a validated 60Hz mode; no global hard-coded limit that breaks other GPU generations.","hardware_matrix":["1920x1200 HiDPI / 3840x2400 source @60","same @165 where panel supports it"],"risk":"high"},
+    {"id":"DISP-005","area":"flip_completion","scenario":"Cursor movement and rapid compositing at high refresh","expected":"Flip only newest plugin-written allocation; wait for primary-layer completion; timeout faults safely; copy path remains selectable.","hardware_matrix":["1080p@60","1440p@144 or highest supported"],"recovery":"-nvrmnoflip","risk":"critical"},
+    {"id":"DISP-006","area":"color_depth","scenario":"10-bit capability and pixel-format enumeration","expected":"WindowServer actually receives an enumerated 30-bit mode/pixel format and matching bits-per-component metadata; capability advertisement alone is insufficient.","hardware_matrix":["3840x2160@60 10bpc RGB where link allows"],"risk":"high"},
+    {"id":"DISP-007","area":"color_range","scenario":"RGB/YUV and full/limited range","expected":"Reported and programmed output agree; no clipping, washed-out blacks, or chroma corruption.","risk":"medium"},
+    {"id":"DISP-008","area":"edid","scenario":"Identity-bound EDID override","expected":"Reject malformed checksum, wrong monitor identity, insecure ownership/mode; valid override applies only to matching display.","risk":"medium"},
+    {"id":"DISP-009","area":"hotplug","scenario":"Cold boot with no display then attach monitor","expected":"Idle connector is rediscovered and display reaches usable state without reboot.","hardware_matrix":["DisplayPort disconnect/reconnect","HDMI disconnect/reconnect","cold boot without display then attach"],"risk":"high"},
+    {"id":"DISP-010","area":"sleep_wake","scenario":"Display sleep/wake and GPU recovery","expected":"No stale flip completion, stale EDID, or unsafe surface reuse after wake.","risk":"critical"}
+  ],
+  "merge_gate": "No merge if any required test is failing, missing, or represented only by an unverified claim. Record exact base/head SHAs, test commands/output, CI run IDs, hardware, monitor, connector, EDID hash, and boot arguments."
+}

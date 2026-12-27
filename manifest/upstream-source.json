@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "package_kind": "pinned-source-handoff-and-acceptance-overlay",
+  "not_a_full_source_archive": true,
+  "repository": "https://github.com/nullmoth/nvidia-macos-driver",
+  "owner": "nullmoth",
+  "name": "nvidia-macos-driver",
+  "default_branch": "main",
+  "pinned_commit": "9b26f2568be635f99f492371d9d409112d43a1a7",
+  "commit_date": "2026-12-18T03:13:59Z",
+  "commit_signature": "unsigned; GitHub API reported verification=false",
+  "observed_permissions": {"pull": true, "push": false, "admin": false},
+  "source_paths": {
+    "timing_and_framebuffer": ["kexts/NVRMFB/fb/nvrm-fb.cpp", "kexts/NVRMFB/fb/nvrm-fb-safety.h"],
+    "flip_completion": ["kexts/NVRM/patches/610-display-completion.patch", "kexts/NVRM/accel/nvrm-accel.cpp", "kexts/NVRM/accel/nvaccel_stubs.h", "kexts/NVRMFB/fb/nvrm-fb.cpp"],
+    "color_pipeline": ["kexts/NVRM/patches/620-color-range.patch", "kexts/NVRMFB/fb/nvrm-fb.cpp", "tools/test_fb_color.py"],
+    "scaler_and_timing_enumeration": ["kexts/NVRMFB/fb/nvrmfb_scaled_desktop.h", "kexts/NVRMFB/fb/nvrm-fb-safety.h", "tools/test_fb_scaler_limit.py", "tools/test_fb_timing_budget.py"],
+    "edid_and_hotplug": ["tools/nvfb-edid.py", "tools/test_fb_edid_override.py", "kexts/NVRMFB/fb/nvrm-fb.cpp", "kexts/NVRMFB/fb/nvrm-fb-safety.h"],
+    "l10r_reference_test": ["tools/test_iop_l10r.c"],
+    "build_entry_points": ["build/build263.sh", "build/build_xlate.sh", "build/build_plugin.sh", "build/accel_build.sh", "build/accel_build_all.sh", "build/build_nvrm.sh", "build/build_nvk.sh", "build/fb_build.sh"],
+    "workflow": [".github/workflows/tests.yml"],
+    "integrity": ["SHA256SUMS", "package/fw_fetch.sh"]
+  },
+  "known_host_test_entry_points": [
+    "tools/test_fb_edid_override.py",
+    "tools/test_fb_color.py",
+    "tools/test_fb_scaler_limit.py",
+    "tools/test_fb_timing_budget.py",
+    "tools/test_fb_displayid_raster_offer.py",
+    "tools/test_iop_flip_gate.py",
+    "tools/test_iop_flip_outcome.py",
+    "tools/test_flip_latch_counters.py",
+    "tools/test_flip_asleep.py",
+    "tools/test_flip_cache_epoch.py",
+    "tools/test_iop_l10r.c"
+  ],
+  "unverified_items": [
+    "Whether both display-completion and color-range patch artifacts are applied in every supported build path at this exact commit.",
+    "Whether upstream includes the reported fork-only l10r surface narrowing/copy-row implementation for the reported macOS 26 issue.",
+    "Whether WindowServer receives and enumerates true 30-bit display modes rather than only capability advertisement.",
+    "Whether first-arm 144 Hz CG-mode to NVKMS timing mapping is correct on RTX 3060 hardware.",
+    "Whether the GA106 scaler limit model accounts for pixel-clock and filter/sample bandwidth on the target board.",
+    "GSP firmware payload hash and exact selected firmware branch at installation time.",
+    "All hardware, sleep/wake, hot-plug, and display-link acceptance outcomes."
+  ],
+  "policy": {
+    "main_is_ground_truth": true,
+    "no_unvalidated_timing": true,
+    "retain_copy_scanout_recovery": true,
+    "do_not_claim_10bit_from_advertisement_alone": true,
+    "do_not_modify_SHA256SUMS_to_hide_mismatch": true,
+    "no_apple_developer_id_dependency_introduced": true,
+    "preserve_turing_ampere_ada_blackwell_paths": true
+  }
+}

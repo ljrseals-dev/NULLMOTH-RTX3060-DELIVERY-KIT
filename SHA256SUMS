@@ -1,0 +1,8 @@
+e9368a460f4c565b09b74d987732855b2417c9b86cc3a406aa6140888ca65758  ./README.md
+c8c7afc1a537fcdbdc52695afe3e32af6267e3e4ec2fc0a26a9e5576d9e69800  ./docs/BOOT-CONFIG.md
+df6610786d5df10bd936f76a3eacfbfab772b38120cf5468efb6d295d361d30a  ./docs/ENGINEERING-PLAN.md
+30dbb286015fc26df736bcd802c46d77ef9d5483daa4c2bc22da4cd69cb99b9d  ./manifest/acceptance-matrix.json
+1a6bf1da9e8b45316a018fc31ca20aac2458c868e675a3607bc10ec25846af8f  ./manifest/upstream-source.json
+37aec3c204e6aca53c6fa19d5550329f7ff358975261aa682d2db154ac65f1ae  ./scripts/materialize-upstream.sh
+6b27ea8087ea9311f545941daaca751990d4c6e3c55ef322e55a2e3b612af6ac  ./scripts/run-host-regressions.sh
+8e6685211255d58dcad1d6ae93602b965ca5f26953cf344a92bfcb7daf486212  ./tests/README.md
