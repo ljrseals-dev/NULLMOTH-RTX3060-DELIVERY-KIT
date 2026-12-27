@@ -1,0 +1,12 @@
+{
+ "upstream":"https://github.com/nullmoth/nvidia-macos-driver",
+ "commit":"9b26f2568be635f99f492371d9d409112d43a1a7",
+ "commit_verified_by_github_api":true,
+ "signature":"unsigned",
+ "inspected":["kexts/NVRMFB/fb/nvrm-fb.cpp","kexts/NVRMFB/fb/nvrm-fb-safety.h","kexts/NVRM/patches/620-color-range.patch","tools/test_fb_color.py","tools/nvfb-edid.py"],
+ "sysctls":{"debug.nvrmfb_color_bpc":[0,6,8,10,12],"debug.nvrmfb_color_format":[0,1,2,3],"debug.nvrmfb_color_range":[0,1,2],"debug.nvrmfb_color_vibrance":[-100,100]},
+ "vibrance_mapping":"driver_value=user_value-100",
+ "edid_directory":"/Library/NullMoth/edid-override/",
+ "edid_filename":"uppercase hex of bytes 8,9 then 11,10 separated by hyphen, .bin",
+ "hardware_validation":"NOT RUN"
+}
