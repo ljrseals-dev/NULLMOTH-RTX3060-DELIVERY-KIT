@@ -13,7 +13,7 @@ nvmcal verify [--json]
 """); exit(2) }
 enum CLIError:Error { case invalid(String) }
 let args=Array(CommandLine.arguments.dropFirst()); guard let cmd=args.first else { usage() }; let driver=DriverControl()
-func status(_ json:Bool) { if json,let s=try? DiagnosticReport().json(){print(s);return}; print("NullMoth runtime controls"); for c in ColorControl.allCases { switch driver.read(c) { case .available(let v):print("  \(c.rawValue)=\(v)"); case .unavailable:print("  \(c.rawValue)=UNAVAILABLE"); case .unreadable(let e):print("  \(c.rawValue)=UNREADABLE errno=\(e)") } }; print("Boot arguments (read-only): \(BootArguments.read().raw)") }
+@MainActor func status(_ json:Bool) { if json,let s=try? DiagnosticReport().json(){print(s);return}; print("NullMoth runtime controls"); for c in ColorControl.allCases { switch driver.read(c) { case .available(let v):print("  \(c.rawValue)=\(v)"); case .unavailable:print("  \(c.rawValue)=UNAVAILABLE"); case .unreadable(let e):print("  \(c.rawValue)=UNREADABLE errno=\(e)") } }; print("Boot arguments (read-only): \(BootArguments.read().raw)") }
 do {
  switch cmd {
  case "status":status(args.contains("--json"))
