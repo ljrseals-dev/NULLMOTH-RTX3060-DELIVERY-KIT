@@ -30,7 +30,7 @@ public struct ICCProfile {
   self.url=url; self.name=url.deletingPathExtension().lastPathComponent; self.hasLUT=lut; self.isMatrixShaper=matrix && curves && !lut; self.profileClass=klass; self.colorSpace=space
  }
  public func install(allowLUT:Bool=false) throws {
-  if hasLUT && !allowLUT { throw ICCError.lutRejected }
+  if hasLUT && !allowLUT { throw ICCError.lutRejected }; if !hasLUT && !isMatrixShaper { throw ICCError.incompatibleProfile }
   var error:Unmanaged<CFError>?
   guard ColorSyncProfileInstall(url as CFURL,nil,nil,&error) else { if let error { throw error.takeRetainedValue() }; throw NSError(domain:"NvmCal.ColorSync",code:1,userInfo:[NSLocalizedDescriptionKey:"ColorSync installation failed."]) }
  }

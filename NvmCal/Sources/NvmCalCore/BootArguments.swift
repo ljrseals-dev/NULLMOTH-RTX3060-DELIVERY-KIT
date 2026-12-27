@@ -10,7 +10,7 @@ public struct BootArguments {
  public static func read() -> BootArguments {
   let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/nvram"); p.arguments = ["boot-args"]
   let out = Pipe(); p.standardOutput = out; p.standardError = Pipe()
-  do { try p.run(); let d = out.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); guard p.terminationStatus == 0, let s = String(data:d,encoding:.utf8) else { return BootArguments(raw:"") }; return BootArguments(raw:s.components(separatedBy:":").dropFirst().joined(separator:":").trimmingCharacters(in:.whitespacesAndNewlines)) } catch { return BootArguments(raw:"") }
+  do { try p.run(); let d = out.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); guard p.terminationStatus == 0, let s = String(data:d,encoding:.utf8) else { return BootArguments(raw:"") }; let fields=s.split(maxSplits:1,whereSeparator: \.isWhitespace); return BootArguments(raw: fields.count > 1 ? String(fields[1]).trimmingCharacters(in:.whitespacesAndNewlines) : "") } catch { return BootArguments(raw:"") }
  }
  public var inspectedKeys: [String:String?] { let keys = ["nvfb10bit","nvfbbpc","nvfbformat","nvfbrange","nvfbvib","nvfbhdr"]; return Dictionary(uniqueKeysWithValues:keys.map{($0,value(for:$0))}) }
 }

@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -21,4 +21,4 @@ jobs:
         working-directory: NvmCal
       - run: .build/release/nvmcal status --json
         working-directory: NvmCal
-      - run: uname -m
+      - run: test "$(uname -m)" = "x86_64"\n      - run: sh scripts/package.sh\n        working-directory: NvmCal\n      - uses: actions/upload-artifact@v4\n        with:\n          name: NvmCal-source-and-checksums\n          path: |\n            NvmCal-source.zip\n            NvmCal-source.zip.sha256
