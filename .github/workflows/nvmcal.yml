@@ -17,12 +17,16 @@ jobs:
         working-directory: NvmCal
       - run: .build/release/nvmcal status --json
         working-directory: NvmCal
-      - run: test "$(uname -m)" = "x86_64"
-      - run: sh scripts/package.sh
+      - run: sh scripts/build-app.sh
         working-directory: NvmCal
+      - run: test "$(uname -m)" = "x86_64"
+      - run: sh NvmCal/scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: NvmCal-source-and-checksums
+          name: NvmCal-full-repository-and-app
           path: |
-            NvmCal-source.zip
-            NvmCal-source.zip.sha256
+            NvmCal-delivery-kit.zip
+            NvmCal-delivery-kit.zip.sha256
+            NvmCal.app.zip
+            NvmCal.app.zip.sha256
+            SHA256SUMS

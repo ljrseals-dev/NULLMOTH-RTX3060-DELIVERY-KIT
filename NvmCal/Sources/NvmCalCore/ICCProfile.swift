@@ -16,16 +16,16 @@ public struct ICCProfile {
   let length=Int(u32(0)); guard length == d.count else { throw ICCError.declaredLength }; guard sig(36) == "acsp" else { throw ICCError.invalidMagic }
   let klass=sig(12), space=sig(16), pcs=sig(20), count=Int(u32(128))
   guard count <= 4096, 132 + count*12 <= length else { throw ICCError.invalidTagTable }
-  var tags=Set<String>(), ranges:[(Int,Int,String)]=[], lut=false
+  var tags=Set<String>(), ranges:[(Int,Int,String)]=[], tagTypes:[String:String]=[:], lut=false
   let lutTags:Set<String>=["A2B0","A2B1","A2B2","B2A0","B2A1","B2A2","gamt","pre0","pre1","pre2"]
   for i in 0..<count {
    let b=132+i*12, tag=sig(b), off=Int(u32(b+4)), size=Int(u32(b+8))
-   guard tags.insert(tag).inserted, size >= 8, off >= 132+count*12, off <= length, size <= length-off else { throw ICCError.invalidTag(tag) }
-   ranges.append((off,off+size,tag)); if lutTags.contains(tag) || ["mft1","mft2","mAB ","mBA "].contains(sig(off)) { lut=true }
+   guard tags.insert(tag).inserted, size >= 8, off % 4 == 0, off >= 132+count*12, off <= length, size <= length-off else { throw ICCError.invalidTag(tag) }
+   ranges.append((off,off+size,tag)); tagTypes[tag]=sig(off); if lutTags.contains(tag) || ["mft1","mft2","mAB ","mBA "].contains(sig(off)) { lut=true }
   }
   let sorted=ranges.sorted{$0.0 < $1.0}
   if sorted.count > 1 { for i in 1..<sorted.count where sorted[i].0 < sorted[i-1].1 { let a=sorted[i-1],b=sorted[i]; if a.0 != b.0 || a.1 != b.1 { throw ICCError.overlappingTags } } }
-  let matrix=["rXYZ","gXYZ","bXYZ"].allSatisfy(tags.contains), curves=["rTRC","gTRC","bTRC"].allSatisfy(tags.contains)
+  let matrix=["rXYZ","gXYZ","bXYZ"].allSatisfy{tagTypes[$0] == "XYZ "}, curves=["rTRC","gTRC","bTRC"].allSatisfy{["curv","para"].contains(tagTypes[$0] ?? "")}
   guard klass == "mntr", space == "RGB ", ["XYZ ","Lab "].contains(pcs) else { throw ICCError.incompatibleProfile }
   self.url=url; self.name=url.deletingPathExtension().lastPathComponent; self.hasLUT=lut; self.isMatrixShaper=matrix && curves && !lut; self.profileClass=klass; self.colorSpace=space
  }
