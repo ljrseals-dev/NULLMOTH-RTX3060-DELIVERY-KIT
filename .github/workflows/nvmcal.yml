@@ -1,0 +1,32 @@
+name: NvmCal
+on:
+  pull_request:
+    paths: ["NvmCal/**", ".github/workflows/nvmcal.yml"]
+  push:
+    branches: [main, "feature/nullmoth-nvmcal-calibration"]
+    paths: ["NvmCal/**", ".github/workflows/nvmcal.yml"]
+jobs:
+  swift:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift build -c release
+        working-directory: NvmCal
+      - run: swift test
+        working-directory: NvmCal
+      - run: .build/release/nvmcal status --json
+        working-directory: NvmCal
+      - run: sh scripts/build-app.sh
+        working-directory: NvmCal
+      - run: test "$(uname -m)" = "x86_64"
+      - run: sh NvmCal/scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NvmCal-full-repository-and-app
+          path: |
+            NvmCal-delivery-kit.zip
+            NvmCal-delivery-kit.zip.sha256
+            NvmCal.app.zip
+            NvmCal.app.zip.sha256
+            SHA256SUMS
