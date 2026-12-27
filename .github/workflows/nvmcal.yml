@@ -7,11 +7,7 @@ on:
     paths: ["NvmCal/**", ".github/workflows/nvmcal.yml"]
 jobs:
   swift:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
@@ -21,4 +17,12 @@ jobs:
         working-directory: NvmCal
       - run: .build/release/nvmcal status --json
         working-directory: NvmCal
-      - run: test "$(uname -m)" = "x86_64"\n      - run: sh scripts/package.sh\n        working-directory: NvmCal\n      - uses: actions/upload-artifact@v4\n        with:\n          name: NvmCal-source-and-checksums\n          path: |\n            NvmCal-source.zip\n            NvmCal-source.zip.sha256
+      - run: test "$(uname -m)" = "x86_64"
+      - run: sh scripts/package.sh
+        working-directory: NvmCal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NvmCal-source-and-checksums
+          path: |
+            NvmCal-source.zip
+            NvmCal-source.zip.sha256
